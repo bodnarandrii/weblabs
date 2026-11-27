@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="utf-8">
+    <meta name="author" lang="uk" content="Боднар Андрій Олександрович">
+    <meta name="description" content="Лабораторна робота №9. Бібліотека аудіо- та відеоресурсів.">
+    <meta name="keywords" content="HTML5, audio, video, медіабібліотека, Lain, GTA 6, Rammstein">
+    <title>Лабораторна робота №9 — Медіабібліотека</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        section {
+            border: 1px solid #323244;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        select, button, input[type="button"], input[type="range"] {
+            background-color: #2b2b98;
+            color: #ffffff;
+            border: 1px solid #2d2da3;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        button:hover, input[type="button"]:hover {
+            background-color: #323299;
+        }
+        figure {
+            margin: 15px 0;
+            text-align: center;
+        }
+        figcaption {
+            margin-top: 8px;
+            font-style: italic;
+            color: #a0a0b8;
+        }
+        video {
+            width: 100%;
+            max-width: 720px;
+            border-radius: 8px;
+            background-color: #000;
+        }
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+        .status-box {
+            margin-top: 10px;
+            padding: 10px;
+            border-left: 4px solid #b388ff;
+            border-radius: 4px;
+        }
+    </style>
+
+    <script>
+        // Перемикання аудіофайлу з меню форми
+        function set_arec() {
+            const by_sel = document.getElementById("is_sel");
+            const my_a = document.getElementById("mypl");
+            const my_v = document.getElementById("myVideo1");
+            const caption = document.getElementById("audio_caption");
+
+            my_a.src = "audio/" + by_sel.value;
+            caption.textContent = "Зараз обрано: " + by_sel.options[by_sel.selectedIndex].text;
+            my_a.play();
+            my_v.pause();
+        }
+
+        // Перемикання відеофайлу з меню форми
+        function set_vrec() {
+            const by_sel = document.getElementById("is_v_sel");
+            const my_a = document.getElementById("mypl");
+            const my_v = document.getElementById("myVideo1");
+            const caption = document.getElementById("video_caption");
+
+            my_v.src = "video/" + by_sel.value;
+            caption.textContent = "Відео: " + by_sel.options[by_sel.selectedIndex].text;
+            my_v.play();
+            my_a.pause();
+        }
+
+        // Додаткове керування гучністю через <input type="range">
+        function changeVolume(val) {
+            document.getElementById("mypl").volume = val;
+            document.getElementById("myVideo1").volume = val;
+        }
+
+        // Перевірка підтримки кодеків браузером (з методички)
+        function checkVideo() {
+            const resBox = document.getElementById("checkVideoResult");
+            if (!!document.createElement('video').canPlayType) {
+                const vidTest = document.createElement("video");
+                const oggTest = vidTest.canPlayType('video/ogg; codecs="theora, vorbis"');
+                const h264Test = vidTest.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
+
+                if (!oggTest && !h264Test) {
+                    resBox.innerHTML = "Вибачте. Браузер не підтримує ці відеоформати.";
+                } else if (h264Test === "probably" || oggTest === "probably") {
+                    resBox.innerHTML = "Так! Ваш браузер повністю підтримує відтворення HTML5 відео (MP4/H.264).";
+                } else {
+                    resBox.innerHTML = "Частково підтримує (maybe).";
+                }
+            } else {
+                resBox.innerHTML = "Вибачте. Тег &lt;video&gt; не підтримується.";
+            }
+        }
+    </script>
+</head>
+<body>
+
+    <header>
+        <h1>Лабораторна робота №9</h1>
+        <p><strong>Тема:</strong> Розробка веб-сторінки з бібліотекою аудіо- та відеоресурсів.</p>
+    </header>
+
+    <!-- РОЗДІЛ 1: АУДІОБІБЛІОТЕКА -->
+    <section>
+        <h2>1. Бібліотека аудіоресурсів</h2>
+        <form id="audio_form">
+            <label for="is_sel">Оберіть композицію:</label>
+            <select id="is_sel" onchange="set_arec()">
+                <option value="boa_twilight.mp3" selected>Bôa — Twilight</option>
+                <option value="boa_rain.mp3">Bôa — Rain</option>
+                <option value="self_control.mp3">Laura Branigan — Self Control</option>
+                <option value="freestyler.mp3">Bomfunk MC's — Freestyler</option>
+                <option value="master_of_puppets.mp3">Metallica — Master of Puppets</option>
+                <option value="rammstein_deutschland.mp3">Rammstein — Deutschland</option>
+            </select>
+
+            <input type="button" value="▶ Грати" onclick="document.getElementById('mypl').play()">
+            <input type="button" value="⏸ Пауза" onclick="document.getElementById('mypl').pause()">
+            
+            <label for="vol_slider">Гучність:</label>
+            <input type="range" id="vol_slider" min="0" max="1" step="0.05" value="1" oninput="changeVolume(this.value)">
+        </form>
+
+        <figure>
+            <audio id="mypl" controls loop preload="metadata">
+                <source src="audio/boa_twilight.mp3" type="audio/mpeg">
+                <source src="audio/boa_twilight.ogg" type="audio/ogg; codecs=vorbis">
+                Ваш браузер не підтримує тег <code>&lt;audio&gt;</code>.
+                <a href="audio/boa_twilight.mp3">Завантажити аудіо</a>.
+            </audio>
+            <figcaption id="audio_caption">Зараз обрано: Bôa — Twilight</figcaption>
+        </figure>
+    </section>
+
+    <!-- РОЗДІЛ 2: ВІДЕОБІБЛІОТЕКА -->
+    <section>
+        <h2>2. Бібліотека відеоресурсів</h2>
+        <form id="video_form">
+            <label for="is_v_sel">Оберіть відеоролик:</label>
+            <select id="is_v_sel" onchange="set_vrec()">
+                <option value="never_gonna_give_you_up.mp4" selected>Rick Astley — Never Gonna Give You Up (Кліп)</option>
+                <option value="lain_opening.mp4">Serial Experiments Lain — Opening (Duvet)</option>
+                <option value="lucky_star_opening.mp4">Lucky Star — Opening (Motteke! Sailor Fuku)</option>
+                <option value="gta6_trailer.mp4">Grand Theft Auto VI — Official Trailer</option>
+            </select>
+
+            <input type="button" value="▶ Відтворити" onclick="document.getElementById('myVideo1').play()">
+            <input type="button" value="⏸ Пауза" onclick="document.getElementById('myVideo1').pause()">
+        </form>
+
+        <figure>
+            <video id="myVideo1" tabindex="0" controls poster="video/poster.jpg" preload="metadata">
+                <source src="video/never_gonna_give_you_up.mp4" type='video/mp4; codecs="avc1.42E01E, mp4a.40.2"'>
+                <source src="video/never_gonna_give_you_up.webm" type='video/webm; codecs="vp8, vorbis"'>
+                <source src="video/never_gonna_give_you_up.ogv" type='video/ogg; codecs="theora, vorbis"'>
+                
+                <!-- Резервний варіант через <object> та <embed> для старих браузерів -->
+                <object type="application/x-shockwave-flash" width="720" height="405">
+                    <param name="movie" value="video/never_gonna_give_you_up.mp4">
+                    <embed src="video/never_gonna_give_you_up.mp4" width="720" height="405">
+                    <noembed>
+                        Ваш браузер не підтримує відтворення відео та плагіни. 
+                        <a href="video/never_gonna_give_you_up.mp4">Завантажити відеофайл</a>.
+                    </noembed>
+                </object>
+            </video>
+            <figcaption id="video_caption">Відео: Rick Astley — Never Gonna Give You Up (Кліп)</figcaption>
+        </figure>
+    </section>
+
+    <!-- РОЗДІЛ 3: ПЕРЕВІРКА ПІДТРИМКИ ТА ЗОВНІШНІЙ ФРЕЙМ -->
+    <section>
+        <h2>3. Перевірка підтримки кодеків та вбудований фрейм</h2>
+        <button type="button" onclick="checkVideo()">Перевірити підтримку HTML5 Video</button>
+        <div id="checkVideoResult" class="status-box">Натисніть кнопку для перевірки підтримки кодеків у вашому браузері.</div>
+
+        <h3>Додатковий вбудований ресурс (&lt;iframe&gt;)</h3>
+        <iframe 
+            width="100%" 
+            height="360" 
+            src="https://www.youtube-nocookie.com/embed/QdBZY2fkU-0" 
+            title="Grand Theft Auto VI Trailer 1" 
+            frameborder="0" 
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+            allowfullscreen>
+        </iframe>
+    </section>
+
+</body>
+</html>
