@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="Author" lang="ua" content="Боднар Андрій Олександрович">
+    <meta name="Description" content="Лабораторна робота №8. Побудова растрових рисунків на canvas">
+    <meta name="Keywords" content="Web сторінка, canvas, JavaScript, растрова графіка">
+    <title>Лабораторна робота №8 — Варіант 1</title>
+    <style>
+        body {
+            background-color: #cccccc;
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        canvas {
+            border: 1px dashed red;
+            background-color: #ffffff;
+            display: block;
+            margin: 15px auto;
+            cursor: pointer;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 5px;
+        }
+    </style>
+    <script>
+        var canvas, context;
+        var isTransformed = false;
+
+        window.onload = function() {
+            canvas = document.getElementById("drawingCanvas");
+            context = canvas.getContext("2d");
+
+            // Подія кліку по полотну для трансформації та переміщення фігур
+            canvas.addEventListener("mousedown", toggleTransform, false);
+
+            drawScene(false);
+        };
+
+        function toggleTransform() {
+            isTransformed = !isTransformed;
+            drawScene(isTransformed);
+        }
+
+        function drawScene(transformed) {
+            var xm = canvas.width;
+            var ym = canvas.height;
+            var xc = xm / 2 - 50; // Зміщення центру вліво, щоб вмістити X до 5
+            var yc = ym / 2;
+            var koef = 50; // Масштаб: 1 одиниця = 50 пікселів
+
+            // Очищення полотна перед перемальовуванням
+            context.clearRect(0, 0, xm, ym);
+
+            // 1. Малювання координатних осей
+            drawAxes(xc, yc, xm, ym, koef);
+
+            // Налаштування стилю фігур за замовчуванням
+            context.lineWidth = 1.5;
+            context.strokeStyle = "#000000";
+            context.fillStyle = "#0000FF"; // Синій колір як на зразку
+
+            // --- ЛІВА ЧАСТИНА (X < 0) ---
+
+            // Квадрат у II чверті: X від -2 до -1, Y від 1 до 2 (лежить під колом)
+            drawRect(xc - 2 * koef, yc - 2 * koef, 1 * koef, 1 * koef);
+
+            // Коло у II чверті: центр (-2, 1), радіус 1 (торкається осі X у точці -2)
+            context.save();
+            if (transformed) {
+                // Трансформація: переміщення вгору-вліво та зменшення масштабу
+                context.translate(xc - 2.3 * koef, yc - 1.3 * koef);
+                context.scale(0.8, 0.8);
+                context.fillStyle = "#00aaff";
+            } else {
+                context.translate(xc - 2 * koef, yc - 1 * koef);
+            }
+            context.beginPath();
+            context.arc(0, 0, 1 * koef, 0, 2 * Math.PI);
+            context.fill();
+            context.stroke();
+            context.restore();
+
+            // Квадрат у III чверті біля осі: X від -2 до -1, Y від -1 до 0
+            drawRect(xc - 2 * koef, yc + 0 * koef, 1 * koef, 1 * koef);
+
+            // Квадрат у III чверті лівіше: X від -3 до -2, Y від -2 до -1
+            drawRect(xc - 3 * koef, yc + 1 * koef, 1 * koef, 1 * koef);
+
+            // Еліпс у III чверті: центр (-1, -1.5), радіуси rx = 1, ry = 0.5
+            context.save();
+            if (transformed) {
+                // Трансформація: переміщення вниз та обертання на 30 градусів
+                context.translate(xc - 1 * koef, yc + 1.8 * koef);
+                context.rotate(Math.PI / 6);
+                context.fillStyle = "#ff6600";
+            } else {
+                context.translate(xc - 1 * koef, yc + 1.5 * koef);
+            }
+            context.beginPath();
+            context.ellipse(0, 0, 1 * koef, 0.5 * koef, 0, 0, 2 * Math.PI);
+            context.fill();
+            context.stroke();
+            context.restore();
+
+
+            // --- ПРАВА ЧАСТИНА (X > 0) ---
+
+            // Прямокутник у I чверті: X від 0 до 2, Y від 1 до 2
+            drawRect(xc + 0 * koef, yc - 2 * koef, 2 * koef, 1 * koef);
+
+            // Кутові квадрати навколо великого кола (лежать на задньому плані)
+            // Верхній правий: X від 4 до 5, Y від 1 до 2
+            drawRect(xc + 4 * koef, yc - 2 * koef, 1 * koef, 1 * koef);
+            // Нижній лівий: X від 1 до 2, Y від -2 до -1
+            drawRect(xc + 1 * koef, yc + 1 * koef, 1 * koef, 1 * koef);
+            // Нижній правий: X від 4 до 5, Y від -2 до -1
+            drawRect(xc + 4 * koef, yc + 1 * koef, 1 * koef, 1 * koef);
+
+            // Велике коло праворуч: центр (3, 0), радіус 2 (від X=1 до X=5, від Y=-2 до Y=2)
+            context.save();
+            if (transformed) {
+                // Трансформація: зсув праворуч та стиснення по горизонталі
+                context.translate(xc + 3.4 * koef, yc);
+                context.scale(0.75, 1.1);
+                context.fillStyle = "#6600cc";
+            } else {
+                context.translate(xc + 3 * koef, yc);
+            }
+            context.beginPath();
+            context.arc(0, 0, 2 * koef, 0, 2 * Math.PI);
+            context.fill();
+            context.stroke();
+            context.restore();
+        }
+
+        // Допоміжна функція для малювання прямокутника із заливкою та контуром
+        function drawRect(x, y, w, h) {
+            context.beginPath();
+            context.rect(x, y, w, h);
+            context.fill();
+            context.stroke();
+        }
+
+        // Функція побудови осей координат та поділок
+        function drawAxes(xc, yc, xm, ym, koef) {
+            context.save();
+            context.beginPath();
+            context.lineWidth = 2;
+            context.strokeStyle = "#000000";
+            context.fillStyle = "#000000";
+            context.font = "14px Arial";
+
+            // Вісь X
+            context.moveTo(20, yc);
+            context.lineTo(xm - 20, yc);
+            context.lineTo(xm - 28, yc - 5);
+            context.moveTo(xm - 20, yc);
+            context.lineTo(xm - 28, yc + 5);
+            context.fillText("X", xm - 25, yc + 20);
+
+            // Вісь Y
+            context.moveTo(xc, ym - 20);
+            context.lineTo(xc, 20);
+            context.lineTo(xc - 5, 28);
+            context.moveTo(xc, 20);
+            context.lineTo(xc + 5, 28);
+            context.fillText("Y", xc + 12, 28);
+
+            // Поділки та підписи по осі X (від -3 до 5)
+            for (var i = -3; i <= 5; i++) {
+                var xPos = xc + i * koef;
+                context.moveTo(xPos, yc - 5);
+                context.lineTo(xPos, yc + 5);
+                if (i !== 0) {
+                    context.fillText(i.toString(), xPos - 6, yc + 20);
+                } else {
+                    context.fillText("0", xc - 14, yc + 18);
+                }
+            }
+
+            // Поділки та підписи по осі Y (від -2 до 2)
+            for (var j = -2; j <= 2; j++) {
+                if (j === 0) continue;
+                var yPos = yc - j * koef;
+                context.moveTo(xc - 5, yPos);
+                context.lineTo(xc + 5, yPos);
+                context.fillText(j.toString(), xc - 22, yPos + 5);
+            }
+
+            context.stroke();
+            context.restore();
+        }
+    </script>
+</head>
+<body>
+    <h3>Лабораторна робота №8. Варіант 1</h3>
+    <p>Натисніть на полотно або кнопку нижче для трансформації та переміщення фігур</p>
+    <canvas id="drawingCanvas" width="650" height="320">
+        Ваш браузер не підтримує тег canvas.
+    </canvas>
+    <button onclick="toggleTransform()">Трансформувати / Повернути у вихідне положення</button>
+</body>
+</html>
