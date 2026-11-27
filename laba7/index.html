@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Script-Type" content="text/javascript">
+    <meta name="author" content="Боднар Андрій Олександрович">
+    <title>Лабораторна робота №7 — Варіант 1</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            line-height: 1.6;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        section {
+            background: #fff;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        #bodyLog {
+            background: #222;
+            color: #0f0;
+            font-family: monospace;
+            padding: 10px;
+            height: 90px;
+            overflow-y: auto;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .interactive-text {
+            cursor: pointer;
+            transition: all 0.2s ease;
+            padding: 2px 5px;
+            border-radius: 4px;
+        }
+        .gallery {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .gallery img {
+            width: 180px;
+            height: 120px;
+            object-fit: cover;
+            border: 3px solid #ccc;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+        textarea {
+            width: 100%;
+            max-width: 600px;
+            margin-top: 10px;
+            padding: 8px;
+            font-family: monospace;
+            border-radius: 4px;
+            border: 1px solid #bbb;
+        }
+        button {
+            padding: 8px 16px;
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background-color: #004085;
+        }
+    </style>
+</head>
+
+<!-- Завдання 1: Події тегу BODY -->
+<body onload="logBodyEvent('onload: Сторінку повністю завантажено!')"
+      onresize="logBodyEvent('onresize: Змінено розмір вікна (' + window.innerWidth + 'x' + window.innerHeight + ')')"
+      onfocus="logBodyEvent('onfocus: Вікно отримало фокус')"
+      onblur="logBodyEvent('onblur: Вікно втратило фокус')"
+      ononline="logBodyEvent('ononline: Відновлено підключення до мережі')"
+      onoffline="logBodyEvent('onoffline: Перехід в автономний режим')">
+
+    <!-- Журнал подій BODY -->
+    <section>
+        <h3>Журнал подій вікна (&lt;BODY&gt;)</h3>
+        <div id="bodyLog"></div>
+    </section>
+
+    <!-- Завдання 2: Події для текстових тегів -->
+    <section>
+        <h1 class="interactive-text" 
+            onclick="handleTagClick(this, 'H1')" 
+            onmouseover="handleTagOver(this)" 
+            onmouseout="handleTagOut(this)">
+            Лабораторна робота №7 (Натисни або наведи на H1)
+        </h1>
+
+        <h2 class="interactive-text" 
+            ondblclick="handleTagDblClick(this, 'H2')">
+            Підзаголовок H2 (Зроби подвійний клік)
+        </h2>
+
+        <p>
+            У цьому абзаці є <b class="interactive-text" onclick="handleTagClick(this, 'B')">жирний текст (&lt;B&gt;)</b> 
+            та <i class="interactive-text" onmouseover="handleTagOver(this)" onmouseout="handleTagOut(this)">курсивний текст (&lt;I&gt;)</i>.
+        </p>
+        <p id="tagStatus"><strong>Статус взаємодії з тегами:</strong> очікування дії...</p>
+    </section>
+
+    <!-- Завдання 3.1: Тип поточного браузера -->
+    <section>
+        <h3>Завдання 3.1 — Інформація про браузер</h3>
+        <form id="browserForm">
+            <button type="button" onclick="runBrowserTask()">Run Task</button><br>
+            <textarea id="browserOutput" rows="6" readonly placeholder="Тут з'явиться інформація про браузер..."></textarea>
+        </form>
+    </section>
+
+    <!-- Завдання 4: Події миші для малюнків -->
+    <section>
+        <h3>Завдання 4 — Обробка подій миші для зображень</h3>
+        <div class="gallery">
+            <img src="https://via.placeholder.com/180x120/3498db/ffffff?text=Image+1" alt="Малюнок 1"
+                 onmouseover="imgMouseOver(this)"
+                 onmouseout="imgMouseOut(this)"
+                 onclick="imgClick(this, 'Малюнок 1')">
+
+            <img src="https://via.placeholder.com/180x120/2ecc71/ffffff?text=Image+2" alt="Малюнок 2"
+                 onmousedown="imgMouseDown(this)"
+                 onmouseup="imgMouseUp(this)"
+                 ondblclick="imgDblClick(this, 'Малюнок 2')">
+        </div>
+        <p id="imgStatus"><strong>Подія зображення:</strong> наведіть або клікніть на малюнок.</p>
+    </section>
+
+    <!-- Завдання 5.1 та 5.2.1: Регулярні вирази -->
+    <section>
+        <h3>Завдання 5.1 та 5.2.1 — Пошук слів за регулярними виразами</h3>
+        <form id="regexForm">
+            <label for="inputText">Введіть текст для аналізу:</label><br>
+            <textarea id="inputText" rows="4">робота рибалки була складна, але арка та арена виглядали чудово, ранки приносили радість, а активна атака завершилася успіхом.</textarea><br><br>
+            <button type="button" onclick="runRegexTask()">Пошук інформації</button><br>
+            <textarea id="regexOutput" rows="6" readonly placeholder="Результати пошуку..."></textarea>
+        </form>
+    </section>
+
+    <!-- Завдання 6.1: Робота з масивами -->
+    <section>
+        <h3>Завдання 6.1 — Побудова масиву B з додатних елементів масиву A</h3>
+        <form id="arrayForm">
+            <label for="arrayInput">Масив A (через кому, або залиште за замовчуванням):</label><br>
+            <input type="text" id="arrayInput" value="-12, 5, 0, 18, -3, 7, -9, 24, 1" style="width: 300px; padding: 6px; margin-top: 5px;"><br><br>
+            <button type="button" onclick="runArrayTask()">Array Task</button><br>
+            <textarea id="arrayOutput" rows="5" readonly placeholder="Результат обробки масиву..."></textarea>
+        </form>
+    </section>
+
+    <script src="script.js"></script>
+</body>
+</html>
