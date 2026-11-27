@@ -93,12 +93,6 @@
             my_a.pause();
         }
 
-        // Додаткове керування гучністю через <input type="range">
-        function changeVolume(val) {
-            document.getElementById("mypl").volume = val;
-            document.getElementById("myVideo1").volume = val;
-        }
-
         // Перевірка підтримки кодеків браузером (з методички)
         function checkVideo() {
             const resBox = document.getElementById("checkVideoResult");
@@ -141,11 +135,6 @@
                 <option value="rammstein_deutschland.mp3">Rammstein — Deutschland</option>
             </select>
 
-            <input type="button" value="▶ Грати" onclick="document.getElementById('mypl').play()">
-            <input type="button" value="⏸ Пауза" onclick="document.getElementById('mypl').pause()">
-            
-            <label for="vol_slider">Гучність:</label>
-            <input type="range" id="vol_slider" min="0" max="1" step="0.05" value="1" oninput="changeVolume(this.value)">
         </form>
 
         <figure>
@@ -171,8 +160,6 @@
                 <option value="gta6_trailer.mp4">Grand Theft Auto VI — Official Trailer</option>
             </select>
 
-            <input type="button" value="▶ Відтворити" onclick="document.getElementById('myVideo1').play()">
-            <input type="button" value="⏸ Пауза" onclick="document.getElementById('myVideo1').pause()">
         </form>
 
         <figure>
